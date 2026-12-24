@@ -42,11 +42,14 @@ def test_true_power_of_arrays_of_phasors():
     np.testing.assert_allclose(true_power(voltage, current), [0, 2300])
 
 
-@pytest.mark.parametrize("angle", [0.5, cmath.acos(0.8)])
+# (the last one is a power factor of 1, with a rounding error)
+@pytest.mark.parametrize(
+    "angle", [0.5, cmath.acos(0.8), cmath.acos(1.0000000000000002)]
+)
 def test_reactive_power_is_real(angle):
     reactive = reactive_power(230, 10, angle)
     assert isinstance(reactive, float)
-    assert reactive == pytest.approx(2300 * cmath.sin(angle).real)
+    assert reactive == pytest.approx(2300 * cmath.sin(angle).real, abs=1e-9)
 
 
 def test_a_power_factor_above_one_has_no_angle():

@@ -82,7 +82,7 @@ def reactive_power(voltage, current, power_factor_angle):
 
     The angle can be a complex number without an imaginary part, as cmath.acos gives.
     """
-    if abs(complex(power_factor_angle).imag) > 1e-9:
+    if abs(complex(power_factor_angle).imag) > 1e-6:  # more than rounding
         raise ValueError(f"Not an angle between two phasors: {power_factor_angle}")
     return voltage * current * cmath.sin(power_factor_angle).real
 
