@@ -56,6 +56,8 @@ Power Factor: 0.80
 """
 import cmath
 
+import numpy as np
+
 
 # Function to calculate True Power (in Watts)
 def true_power(voltage, current):
@@ -64,7 +66,9 @@ def true_power(voltage, current):
     For complex numbers (phasors), it includes the angle between them. For real numbers
     (in phase), it is their product.
     """
-    return (voltage * current.conjugate()).real
+    if np.iscomplexobj(voltage) or np.iscomplexobj(current):
+        return np.real(voltage * np.conj(current))
+    return voltage * current
 
 
 # Function to calculate Apparent Power (in Volt-Amperes)
@@ -74,7 +78,13 @@ def apparent_power(voltage, current):
 
 # Function to calculate Reactive Power (in Volt-Amperes Reactive)
 def reactive_power(voltage, current, power_factor_angle):
-    return (voltage * current * cmath.sin(power_factor_angle)).real
+    """Magnitude of voltage, times magnitude of current, times the sine of the angle.
+
+    The angle can be a complex number without an imaginary part, as cmath.acos gives.
+    """
+    if abs(complex(power_factor_angle).imag) > 1e-9:
+        raise ValueError(f"Not an angle between two phasors: {power_factor_angle}")
+    return voltage * current * cmath.sin(power_factor_angle).real
 
 
 # Function to calculate Power Factor

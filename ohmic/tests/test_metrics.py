@@ -33,8 +33,13 @@ def test_true_power_includes_the_phase_angle(angle, voltage_phase):
 def test_true_power_of_real_numbers_is_their_product():
     assert true_power(230, 10) == 2300
     np.testing.assert_array_equal(
-        true_power(np.array([1.0, 2.0]), np.array([3.0, -4.0])), [3, -8]
+        true_power(np.array([1.0, 2.0]), [3.0, -4.0]), [3, -8]
     )
+
+
+def test_true_power_of_arrays_of_phasors():
+    voltage, current = np.array([230, 230j]), np.array([10j, 10j])
+    np.testing.assert_allclose(true_power(voltage, current), [0, 2300])
 
 
 @pytest.mark.parametrize("angle", [0.5, cmath.acos(0.8)])
@@ -42,3 +47,8 @@ def test_reactive_power_is_real(angle):
     reactive = reactive_power(230, 10, angle)
     assert isinstance(reactive, float)
     assert reactive == pytest.approx(2300 * cmath.sin(angle).real)
+
+
+def test_a_power_factor_above_one_has_no_angle():
+    with pytest.raises(ValueError, match="Not an angle"):
+        reactive_power(230, 10, cmath.acos(1.2))
