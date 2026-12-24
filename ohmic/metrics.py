@@ -1,4 +1,4 @@
-"""
+"""Metrics of electric power quality.
 
 Example usage:
 
@@ -29,7 +29,7 @@ True Power: 2300W
 >>> print("Apparent Power: {}VA".format(ap))
 Apparent Power: 2300VA
 >>> print("Reactive Power: {}VAR".format(rp))
-Reactive Power: (1379.9999999999998+0j)VAR
+Reactive Power: 1379.9999999999998VAR
 >>> print("Power Factor: {}".format(pf))
 Power Factor: 1.0
 >>> print("Voltage THD: {}".format(v_thd))
@@ -43,13 +43,28 @@ Current Unbalance Factor: 10.0%
 >>> print("Flicker (Pst): {}".format(pst))
 Flicker (Pst): 1.378404875209022
 
+With plain numbers, the true power is the one of a current in phase with the voltage. To
+include the phase angle, give the voltage and the current as complex numbers (phasors):
+
+>>> lagging_current = cmath.rect(current, -power_factor_angle.real)
+>>> tp = true_power(voltage, lagging_current)
+>>> print(f"True Power: {tp:.1f}W")
+True Power: 1840.0W
+>>> print(f"Power Factor: {power_factor(tp, apparent_power(voltage, lagging_current)):.2f}")
+Power Factor: 0.80
+
 """
 import cmath
 
 
 # Function to calculate True Power (in Watts)
 def true_power(voltage, current):
-    return voltage * current
+    """The real part of voltage times the conjugate of current.
+
+    For complex numbers (phasors), it includes the angle between them. For real numbers
+    (in phase), it is their product.
+    """
+    return (voltage * current.conjugate()).real
 
 
 # Function to calculate Apparent Power (in Volt-Amperes)
@@ -59,7 +74,7 @@ def apparent_power(voltage, current):
 
 # Function to calculate Reactive Power (in Volt-Amperes Reactive)
 def reactive_power(voltage, current, power_factor_angle):
-    return voltage * current * cmath.sin(power_factor_angle)
+    return (voltage * current * cmath.sin(power_factor_angle)).real
 
 
 # Function to calculate Power Factor
@@ -91,42 +106,16 @@ def current_unbalance_factor(positive_seq_current, negative_seq_current):
     return (negative_seq_current / positive_seq_current) * 100
 
 
-# Function to calculate Flicker (Pst - short-term)
+# Function to calculate a simple measure of flicker
 def flicker_pst(voltage_changes, time_period=10):
-    # voltage_changes should be an array of changes in voltage
-    # Time period generally taken as 10 mins (in minutes)
+    """Square root of the sum of the squared voltage changes over the time period.
+
+    A rough figure to compare series of changes with each other. Despite the name of the
+    function, it is not the short-term flicker severity (Pst) of IEC 61000-4-15, which
+    comes from a model of lamp, eye and brain, and from the statistics of its output.
+
+    :param voltage_changes: The changes in voltage
+    :param time_period: Their period, in minutes (generally 10)
+    """
     voltage_changes_squared = sum([v ** 2 for v in voltage_changes])
     return (voltage_changes_squared / time_period) ** 0.5
-
-
-# Example usage:
-voltage = 230  # in Volts
-current = 10  # in Amperes
-power_factor_angle = cmath.acos(0.8)  # in Radians
-voltage_harmonics = [230, 3, 5]
-current_harmonics = [10, 0.5, 0.8]
-positive_seq_voltage = 230
-negative_seq_voltage = 5
-positive_seq_current = 10
-negative_seq_current = 1
-voltage_changes = [2, 1, 3, -2, 1]
-
-tp = true_power(voltage, current)
-ap = apparent_power(voltage, current)
-rp = reactive_power(voltage, current, power_factor_angle)
-pf = power_factor(tp, ap)
-v_thd = voltage_thd(voltage_harmonics)
-c_thd = current_thd(current_harmonics)
-vuf = voltage_unbalance_factor(positive_seq_voltage, negative_seq_voltage)
-iuf = current_unbalance_factor(positive_seq_current, negative_seq_current)
-pst = flicker_pst(voltage_changes)
-
-print(f'True Power: {tp}W')
-print(f'Apparent Power: {ap}VA')
-print(f'Reactive Power: {rp}VAR')
-print(f'Power Factor: {pf}')
-print(f'Voltage THD: {v_thd}')
-print(f'Current THD: {c_thd}')
-print(f'Voltage Unbalance Factor: {vuf}%')
-print(f'Current Unbalance Factor: {iuf}%')
-print(f'Flicker (Pst): {pst}')
