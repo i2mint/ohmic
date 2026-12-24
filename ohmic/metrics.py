@@ -54,6 +54,7 @@ True Power: 1840.0W
 Power Factor: 0.80
 
 """
+
 import cmath
 
 import numpy as np
@@ -95,15 +96,15 @@ def power_factor(true_power, apparent_power):
 # Function to calculate Total Harmonic Distortion (THD) for Voltage
 def voltage_thd(voltage_harmonics):
     fundamental_voltage = voltage_harmonics[0]
-    harmonics_squared = sum([v ** 2 for v in voltage_harmonics[1:]])
-    return (harmonics_squared ** 0.5) / fundamental_voltage
+    harmonics_squared = sum([v**2 for v in voltage_harmonics[1:]])
+    return (harmonics_squared**0.5) / fundamental_voltage
 
 
 # Function to calculate Total Harmonic Distortion (THD) for Current
 def current_thd(current_harmonics):
     fundamental_current = current_harmonics[0]
-    harmonics_squared = sum([i ** 2 for i in current_harmonics[1:]])
-    return (harmonics_squared ** 0.5) / fundamental_current
+    harmonics_squared = sum([i**2 for i in current_harmonics[1:]])
+    return (harmonics_squared**0.5) / fundamental_current
 
 
 # Function to calculate Voltage Unbalance Factor (VUF)
@@ -127,5 +128,5 @@ def flicker_pst(voltage_changes, time_period=10):
     :param voltage_changes: The changes in voltage
     :param time_period: Their period, in minutes (generally 10)
     """
-    voltage_changes_squared = sum([v ** 2 for v in voltage_changes])
+    voltage_changes_squared = sum([v**2 for v in voltage_changes])
     return (voltage_changes_squared / time_period) ** 0.5
