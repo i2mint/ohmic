@@ -2,14 +2,13 @@
 
 > Python tools for Electric Power Quality
 
-
 ## Pages
 
 - [ohmic](index.html.md): Python tools for Electric Power Quality
-- [API reference](api.html.md): | &#96;ohmic&#96;   | Tools for Electrical Power Quality Analysis.   |
+- [API reference](api.html.md): | ohmic | Tools for Electrical Power Quality Analysis. |
 - [ohmic](_autosummary/ohmic.html.md): Tools for Electrical Power Quality Analysis.
-- [ohmic.metrics](_autosummary/ohmic.metrics.html.md): Example usage:
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-11-22 22:31 UTC&#42;&#42; from commit &lt;a href="https://github.com/i2m...
+- [ohmic.metrics](_autosummary/ohmic.metrics.html.md): Metrics of electric power quality.
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-24 05:56 UTC from commit c1d8ab4 on branch master, for ohmic...
 
 ## Optional
 

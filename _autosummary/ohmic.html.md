@@ -22,5 +22,5 @@ Compute power quality statistics from a waveform.
 
 ### Modules
 
-| [`metrics`](ohmic.metrics.html.md#module-ohmic.metrics)   | Example usage:   |
-|---------------------------------------------------------------------------------|------------------|
+| [`metrics`](ohmic.metrics.html.md#module-ohmic.metrics)   | Metrics of electric power quality.   |
+|---------------------------------------------------------------------------------|--------------------------------------|

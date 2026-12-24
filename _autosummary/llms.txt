@@ -2,11 +2,10 @@
 
 > Python tools for Electric Power Quality
 
-
 ## Pages in this subsection
 
 - [ohmic](ohmic.html.md): Tools for Electrical Power Quality Analysis.
-- [ohmic.metrics](ohmic.metrics.html.md): Example usage:
+- [ohmic.metrics](ohmic.metrics.html.md): Metrics of electric power quality.
 
 ## Optional
 

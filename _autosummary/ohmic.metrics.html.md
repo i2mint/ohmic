@@ -1,5 +1,7 @@
 # ohmic.metrics
 
+Metrics of electric power quality.
+
 Example usage:
 
 ```pycon
@@ -33,7 +35,7 @@ True Power: 2300W
 >>> print("Apparent Power: {}VA".format(ap))
 Apparent Power: 2300VA
 >>> print("Reactive Power: {}VAR".format(rp))
-Reactive Power: (1379.9999999999998+0j)VAR
+Reactive Power: 1379.9999999999998VAR
 >>> print("Power Factor: {}".format(pf))
 Power Factor: 1.0
 >>> print("Voltage THD: {}".format(v_thd))
@@ -48,15 +50,52 @@ Current Unbalance Factor: 10.0%
 Flicker (Pst): 1.378404875209022
 ```
 
+With plain numbers, the true power is the one of a current in phase with the voltage. To
+include the phase angle, give the voltage and the current as complex numbers (phasors):
+
+```pycon
+>>> lagging_current = cmath.rect(current, -power_factor_angle.real)
+>>> tp = true_power(voltage, lagging_current)
+>>> print(f"True Power: {tp:.1f}W")
+True Power: 1840.0W
+>>> print(f"Power Factor: {power_factor(tp, apparent_power(voltage, lagging_current)):.2f}")
+Power Factor: 0.80
+```
+
 ### Functions
 
-| `apparent_power`(voltage, current)            |    |
-|-----------------------------------------------|----|
-| `current_thd`(current_harmonics)              |    |
-| `current_unbalance_factor`(...)               |    |
-| `flicker_pst`(voltage_changes[, time_period]) |    |
-| `power_factor`(true_power, apparent_power)    |    |
-| `reactive_power`(voltage, current, ...)       |    |
-| `true_power`(voltage, current)                |    |
-| `voltage_thd`(voltage_harmonics)              |    |
-| `voltage_unbalance_factor`(...)               |    |
+| `apparent_power`(voltage, current)                                                           |                                                                                |
+|----------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------|
+| `current_thd`(current_harmonics)                                                             |                                                                                |
+| `current_unbalance_factor`(...)                                                              |                                                                                |
+| [`flicker_pst`](#ohmic.metrics.flicker_pst)(voltage_changes[, time_period]) | Square root of the sum of the squared voltage changes over the time period.    |
+| `power_factor`(true_power, apparent_power)                                                   |                                                                                |
+| [`reactive_power`](#ohmic.metrics.reactive_power)(voltage, current, ...)       | Magnitude of voltage, times magnitude of current, times the sine of the angle. |
+| [`true_power`](#ohmic.metrics.true_power)(voltage, current)                | The real part of voltage times the conjugate of current.                       |
+| `voltage_thd`(voltage_harmonics)                                                             |                                                                                |
+| `voltage_unbalance_factor`(...)                                                              |                                                                                |
+
+### ohmic.metrics.flicker_pst(voltage_changes, time_period=10)
+
+Square root of the sum of the squared voltage changes over the time period.
+
+A rough figure to compare series of changes with each other. Despite the name of the
+function, it is not the short-term flicker severity (Pst) of IEC 61000-4-15, which
+comes from a model of lamp, eye and brain, and from the statistics of its output.
+
+* **Parameters:**
+  * **voltage_changes** – The changes in voltage
+  * **time_period** – Their period, in minutes (generally 10)
+
+### ohmic.metrics.reactive_power(voltage, current, power_factor_angle)
+
+Magnitude of voltage, times magnitude of current, times the sine of the angle.
+
+The angle can be a complex number without an imaginary part, as cmath.acos gives.
+
+### ohmic.metrics.true_power(voltage, current)
+
+The real part of voltage times the conjugate of current.
+
+For complex numbers (phasors), it includes the angle between them. For real numbers
+(in phase), it is their product.
